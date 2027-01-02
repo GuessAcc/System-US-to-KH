@@ -1,0 +1,273 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>US ↔ Khmer Cargo & Sales Manager</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+Khmer:wght@400;500;600;700&display=swap"
+    rel="stylesheet"
+  />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Top Application Bar (hidden when printing) -->
+    <header class="topbar no-print">
+      <div class="brand"> 
+        <div class="brand-badge">US-KH</div>
+        <div>
+          <h1>Cargo & Sales Ledger</h1>
+          <p class="brand-sub" id="saveStatus">Saved to internal storage</p>
+        </div>
+      </div>
+
+      <div class="topbar-actions">
+        <button type="button" class="btn btn-primary" id="btnSave" title="Save to internal storage (Ctrl+S)">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"></path>
+            <polyline points="17 21 17 13 7 13 7 21"></polyline>
+            <polyline points="7 3 7 8 15 8"></polyline>
+          </svg>
+          <span>Save</span>
+        </button>
+
+        <button type="button" class="btn btn-secondary" id="btnSavePng" title="Download current sheet as PNG image">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <rect x="3" y="3" width="18" height="18" rx="2" ry="2"></rect>
+            <circle cx="8.5" cy="8.5" r="1.5"></circle>
+            <polyline points="21 15 16 10 5 21"></polyline>
+          </svg>
+          <span>Save PNG</span>
+        </button>
+
+        <button type="button" class="btn btn-secondary" id="btnSaveJpg" title="Download current sheet as JPG image">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <rect x="3" y="3" width="18" height="18" rx="2" ry="2"></rect>
+            <circle cx="8.5" cy="8.5" r="1.5"></circle>
+            <polyline points="21 15 16 10 5 21"></polyline>
+          </svg>
+          <span>Save JPG</span>
+        </button>
+
+        <button type="button" class="btn btn-outline" id="btnPrint" title="Print current sheet (Ctrl+P)">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <polyline points="6 9 6 2 18 2 18 9"></polyline>
+            <path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"></path>
+            <rect x="6" y="14" width="12" height="8"></rect>
+          </svg>
+          <span>Print</span>
+        </button>
+
+        <div class="dropdown">
+          <button type="button" class="btn btn-outline" id="btnExportMenu" aria-controls="exportMenu" title="Export or backup data">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+              <polyline points="7 10 12 15 17 10"></polyline>
+              <line x1="12" y1="15" x2="12" y2="3"></line>
+            </svg>
+            <span>Backup / Export</span>
+          </button>
+          <div class="dropdown-menu" id="exportMenu" role="menu">
+            <button type="button" id="btnExportCsv" role="menuitem">Export Current Sheet (CSV / Excel)</button>
+            <button type="button" id="btnExportJson" role="menuitem">Save Full Backup (JSON)</button>
+            <label class="dropdown-file-label" tabindex="0" role="menuitem">
+              Restore Backup (JSON)
+              <input type="file" id="inputImportJson" accept=".json,application/json" hidden />
+            </label>
+            <hr />
+            <button type="button" id="btnResetSample" class="text-danger" role="menuitem">Reset to Sample Data</button>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <!-- Sheet Tabs Bar (hidden when printing) -->
+    <nav class="sheet-tabs-bar no-print">
+      <div class="sheet-tabs" id="sheetTabs"></div>
+      <div class="sheet-tab-controls">
+        <button type="button" class="btn btn-sm btn-outline" id="btnNewSheet">+ New Sheet</button>
+        <button type="button" class="btn btn-sm btn-outline" id="btnRenameSheet" title="Rename active sheet">Rename</button>
+        <button type="button" class="btn btn-sm btn-outline" id="btnDuplicateSheet" title="Duplicate active sheet">Duplicate</button>
+        <button type="button" class="btn btn-sm btn-danger-outline" id="btnDeleteSheet" title="Delete active sheet">Delete Sheet</button>
+      </div>
+    </nav>
+
+    <!-- Summary KPI Cards (hidden when printing) -->
+    <section class="summary-grid no-print">
+      <div class="kpi-card">
+        <div class="kpi-label">USA Total</div>
+        <div class="kpi-value" id="kpiUsaAmount">$0.00</div>
+        <div class="kpi-meta"><span id="kpiUsaWeight">0.00 lbs</span> &bull; <span id="kpiUsaCount">0 items</span></div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">Khmer Total</div>
+        <div class="kpi-value" id="kpiKhmerAmount">$0.00</div>
+        <div class="kpi-meta"><span id="kpiKhmerWeight">0.00 lbs</span> &bull; <span id="kpiKhmerCount">0 items</span></div>
+      </div>
+      <div class="kpi-card kpi-card-highlight">
+        <div class="kpi-label">Grand Total (USA + Khmer)</div>
+        <div class="kpi-value" id="kpiGrandAmount">$0.00</div>
+        <div class="kpi-meta"><span id="kpiGrandWeight">0.00 lbs</span> &bull; <span id="kpiGrandCount">0 items</span></div>
+      </div>
+    </section>
+
+    <!-- Quick Insert / Edit Toolbar (hidden when printing) -->
+    <section class="toolbar no-print">
+      <form id="entryForm" class="entry-form">
+        <div class="form-group form-group-side">
+          <label for="entrySide">Side</label>
+          <select id="entrySide" required>
+            <option value="usa">USA</option>
+            <option value="khmer">Khmer</option>
+          </select>
+        </div>
+
+        <div class="form-group form-group-name">
+          <label for="entryName">Name</label>
+          <input
+            type="text"
+            id="entryName"
+            list="customerNamesList"
+            autocomplete="off"
+            placeholder="e.g. Amy, ស្រី, ចែ La"
+            required
+          />
+          <datalist id="customerNamesList"></datalist>
+        </div>
+
+        <div class="form-group form-group-amount">
+          <label for="entryAmount">Amount ($)</label>
+          <input
+            type="number"
+            id="entryAmount"
+            step="0.01"
+            min="0"
+            inputmode="decimal"
+            placeholder="0.00"
+            required
+          />
+        </div>
+
+        <div class="form-group form-group-weight">
+          <label for="entryWeight">Weight (lbs)</label>
+          <input
+            type="number"
+            id="entryWeight"
+            step="0.01"
+            min="0"
+            inputmode="decimal"
+            placeholder="Optional"
+          />
+        </div>
+
+        <div class="form-group form-group-btn">
+          <button type="submit" class="btn btn-success" id="btnSubmitEntry">+ Insert</button>
+          <button type="button" class="btn btn-outline hidden" id="btnCancelEdit">Cancel</button>
+        </div>
+      </form>
+
+      <div class="search-row">
+        <div class="search-box">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <circle cx="11" cy="11" r="8"></circle>
+            <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+          </svg>
+          <input type="text" id="searchInput" autocomplete="off" enterkeyhint="search" placeholder="Search name in this sheet..." />
+          <button type="button" class="clear-search hidden" id="btnClearSearch" title="Clear search">&times;</button>
+        </div>
+
+        <div class="print-options">
+          <label class="checkbox-label" title="Keep minimum blank rows like the spreadsheet">
+            <input type="checkbox" id="chkShowBlankRows" checked />
+            <span>Keep blank rows</span>
+          </label>
+        </div>
+      </div>
+    </section>
+
+    <!-- Main Printable Spreadsheet View -->
+    <main class="sheet-paper-wrap">
+      <article class="sheet-paper" id="printableSheet">
+        <div class="sheet-banner" id="sheetBannerTitle" title="Click Rename to change title">
+          K213
+        </div>
+
+        <div class="ledger-table-wrap">
+          <table class="ledger-table" id="ledgerTable">
+            <thead>
+              <tr class="region-header-row">
+                <th colspan="4" class="region-th usa-border-right">USA</th>
+                <th class="col-actions no-print"></th>
+                <th colspan="4" class="region-th">Khmer</th>
+                <th class="col-actions no-print"></th>
+              </tr>
+              <tr class="sub-header-row no-print">
+                <th class="col-name">Name</th>
+                <th class="col-amount">Amount ($)</th>
+                <th class="col-weight">Weight</th>
+                <th class="col-unit usa-border-right">Unit</th>
+                <th class="col-actions no-print">Edit</th>
+                <th class="col-name">Name</th>
+                <th class="col-amount">Amount ($)</th>
+                <th class="col-weight">Weight</th>
+                <th class="col-unit">Unit</th>
+                <th class="col-actions no-print">Edit</th>
+              </tr>
+            </thead>
+            <tbody id="ledgerBody"></tbody>
+            <tfoot>
+              <tr class="totals-row">
+                <td class="col-name"></td>
+                <td class="col-amount total-cell">
+                  <span class="currency-prefix">$</span>
+                  <span id="usaTotalAmount">0.00</span>
+                </td>
+                <td class="col-weight total-cell" id="usaTotalWeight">0.00</td>
+                <td class="col-unit total-cell usa-border-right">lbs</td>
+                <td class="col-actions no-print"></td>
+                <td class="col-name"></td>
+                <td class="col-amount total-cell">
+                  <span class="currency-prefix">$</span>
+                  <span id="khmerTotalAmount">0.00</span>
+                </td>
+                <td class="col-weight total-cell" id="khmerTotalWeight">0.00</td>
+                <td class="col-unit total-cell">lbs</td>
+                <td class="col-actions no-print"></td>
+              </tr>
+            </tfoot>
+          </table>
+        </div>
+
+        <div class="print-footer">
+          <span id="printDateStamp"></span>
+        </div>
+      </article>
+    </main>
+  </div>
+
+  <!-- Toast Notification -->
+  <div class="toast-container no-print" id="toastContainer" aria-live="polite" aria-atomic="true"></div>
+
+  <!-- Modal for New/Rename Sheet -->
+  <div class="modal-backdrop hidden no-print" id="sheetModal" role="dialog" aria-modal="true" aria-labelledby="sheetModalTitle">
+    <div class="modal-card">
+      <h2 id="sheetModalTitle">New Sheet</h2>
+      <form id="sheetModalForm">
+        <div class="form-group">
+          <label for="sheetTitleInput">Sheet Title</label>
+          <input type="text" id="sheetTitleInput" autocomplete="off" placeholder="e.g. K214 or K214 អ៊ិវ៉ាន់លក់" required />
+        </div>
+        <div class="modal-actions">
+          <button type="button" class="btn btn-outline" id="btnCloseSheetModal">Cancel</button>
+          <button type="submit" class="btn btn-primary" id="btnConfirmSheetModal">Save</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
